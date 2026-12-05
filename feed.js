@@ -88,6 +88,10 @@ const loadedPostIds = new Set();
 let lastVisibleDocument = null;
 let isLoadingMorePosts = false;
 let noMorePostsAvailable = false;
+let feedEndReached = false;
+let recycledQueue = [];
+let recycledDividerShown = false;
+let recycledCardCounter = 0;
 let firstFeedSnapshotHandled = false;
 let renderDebounceTimer = null;
 
@@ -423,6 +427,9 @@ function startCommunityFeed() {
 
   lastVisibleDocument = null;
   noMorePostsAvailable = false;
+  feedEndReached = false;
+  recycledQueue = [];
+  recycledDividerShown = false;
   isLoadingMorePosts = false;
   loadedPostsDocs = [];
   loadedPostIds.clear();
@@ -497,6 +504,13 @@ function renderCommunityPosts() {
   }
 
   startVideoAutoPlay();
+  rearmPostsObserver();
+}
+
+function rearmPostsObserver() {
+  if (!postsLoadObserver || !loadMoreSentinel) return;
+  postsLoadObserver.unobserve(loadMoreSentinel);
+  postsLoadObserver.observe(loadMoreSentinel);
 }
 
 function loadCommunityPosts() {
@@ -521,7 +535,8 @@ function loadCommunityPosts() {
           if (snapshot.docs.length > 0) {
             lastVisibleDocument = snapshot.docs[snapshot.docs.length - 1];
           }
-          noMorePostsAvailable = snapshot.docs.length < POSTS_PER_PAGE;
+          noMorePostsAvailable = snapshot.docs.length === 0;
+          feedEndReached = snapshot.docs.length < POSTS_PER_PAGE;
 
           saveFeedCache(loadedPostsDocs);
           scheduleCommunityPostsRender();
@@ -577,24 +592,84 @@ function loadCommunityPosts() {
   }
 }
 
+function appendRecycledPosts() {
+  if (loadedPostsDocs.length === 0) return;
+
+  if (!recycledDividerShown) {
+    recycledDividerShown = true;
+    const divider = makeEl(
+      "div",
+      "feedEndDivider",
+      "🙏 You're all caught up. Here are some posts again."
+    );
+    divider.style.cssText =
+      "text-align:center;padding:18px 12px;margin:8px 12px;" +
+      "color:#087bd1;font-weight:bold;font-size:14px;" +
+      "background:#e9f5fd;border-radius:14px;";
+    postsContainer.appendChild(divider);
+  }
+
+  if (recycledQueue.length === 0) {
+    recycledQueue = loadedPostsDocs.slice();
+    for (let i = recycledQueue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [recycledQueue[i], recycledQueue[j]] = [recycledQueue[j], recycledQueue[i]];
+    }
+  }
+
+  recycledQueue.splice(0, 10).forEach((postDoc) => {
+    try {
+      const card = createPostCard({ id: postDoc.id, ...postDoc.data() });
+      recycledCardCounter++;
+      card.id = `post-${postDoc.id}-again-${recycledCardCounter}`;
+      postsContainer.appendChild(card);
+    } catch (error) {
+      console.error("Error repeating post card:", error);
+    }
+  });
+
+  startVideoAutoPlay();
+  rearmPostsObserver();
+}
+
 async function loadMoreCommunityPosts() {
-  if (isLoadingMorePosts || noMorePostsAvailable || !lastVisibleDocument) return;
+  if (isLoadingMorePosts) return;
+
+  if (feedEndReached) {
+    appendRecycledPosts();
+    return;
+  }
+
+  if (noMorePostsAvailable) return;
 
   isLoadingMorePosts = true;
   loadMoreSentinel.textContent = "Loading more posts...";
 
   try {
-    const nextPageQuery = query(
-      collection(db, "communityPosts"),
-      orderBy("timestamp", "desc"),
-      startAfter(lastVisibleDocument),
-      limit(POSTS_PER_PAGE)
-    );
+    const pageQuery = lastVisibleDocument
+      ? query(
+          collection(db, "communityPosts"),
+          orderBy("timestamp", "desc"),
+          startAfter(lastVisibleDocument),
+          limit(POSTS_PER_PAGE)
+        )
+      : query(
+          collection(db, "communityPosts"),
+          orderBy("timestamp", "desc"),
+          limit(POSTS_PER_PAGE)
+        );
 
-    const snapshot = await getDocs(nextPageQuery);
+    const snapshot = await getDocs(pageQuery);
 
     if (snapshot.empty) {
-      noMorePostsAvailable = true;
+      isLoadingMorePosts = false;
+      loadMoreSentinel.textContent = "";
+      if (loadedPostsDocs.length === 0) {
+        noMorePostsAvailable = true;
+        return;
+      }
+      feedEndReached = true;
+      appendRecycledPosts();
       return;
     }
 
@@ -614,19 +689,23 @@ async function loadMoreCommunityPosts() {
 
     startVideoAutoPlay();
 
-    lastVisibleDocument = snapshot.docs[snapshot.docs.length - 1];
-    if (snapshot.docs.length < POSTS_PER_PAGE) noMorePostsAvailable = true;
+    if (snapshot.docs.length < POSTS_PER_PAGE) {
+      feedEndReached = true;
+      lastVisibleDocument = null;
+    } else {
+      lastVisibleDocument = snapshot.docs[snapshot.docs.length - 1];
+    }
 
   } catch (error) {
     console.error("Error loading more community posts:", error);
     loadMoreSentinel.textContent = "Could not load more posts. Scroll to try again.";
     isLoadingMorePosts = false;
     return;
-  } finally {
-    isLoadingMorePosts = false;
   }
 
+  isLoadingMorePosts = false;
   updateLoadMoreSentinel();
+  rearmPostsObserver();
 }
 
 function updateLoadMoreSentinel() {
