@@ -26,7 +26,17 @@ import {
 ===================================================== */
 
 const ADMIN_EMAILS = ["sabasabawk@gmail.com"];
-const DEFAULT_PICTURE = "images/profile.png";
+/* Built-in blue head-and-shoulders picture: always works, no image file needed */
+const DEFAULT_PICTURE =
+  "data:image/svg+xml;charset=utf-8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
+    '<defs><clipPath id="c"><circle cx="100" cy="100" r="100"/></clipPath></defs>' +
+    '<circle cx="100" cy="100" r="100" fill="#e7f3ff"/>' +
+    '<g clip-path="url(#c)" fill="#1877f2">' +
+    '<circle cx="100" cy="76" r="38"/>' +
+    '<path d="M24 200c0-44 33-76 76-76s76 32 76 76z"/></g></svg>'
+  );
 const POSTS_PER_PAGE = 100;
 const MOMENTS_LIMIT = 60;
 const MOMENT_LIFETIME_MS = 24 * 60 * 60 * 1000;
@@ -183,7 +193,7 @@ function formatPostDate(timestamp) {
 function protectProfilePicture(imageElement) {
   if (!imageElement) return;
   imageElement.addEventListener("error", () => {
-    imageElement.src = DEFAULT_PICTURE;
+    if (imageElement.src !== DEFAULT_PICTURE) imageElement.src = DEFAULT_PICTURE;
   }, { once: true });
 }
 
@@ -811,7 +821,7 @@ function createPostCard(postData) {
   const profileImage = makeEl("img", "authorPicture");
   profileImage.src = authorPicture;
   profileImage.loading = "lazy";
-  profileImage.alt = `${authorName}'s profile picture`;
+  profileImage.alt = "";
   protectProfilePicture(profileImage);
 
   const authorInformation = makeEl("div", "authorInformation");
