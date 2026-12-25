@@ -3,698 +3,711 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Create and share a Faith Moment with the SABASABA Gospel Ministry community">
-  <title>Create Faith Moment | SABASABA Gospel Ministry</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+  <title>Faith Moments | SABASABA Gospel Ministry</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --primary: #1877f2;
-      --primary-dark: #166fe5;
-      --primary-light: #e7f3ff;
-      --background: #f0f2f5;
-      --surface: #ffffff;
-      --text: #050505;
-      --muted: #65676b;
-      --border: #e4e6eb;
-      --success: #31a24c;
-      --danger: #b00020;
-    }
-    body { min-height: 100vh; background: var(--background); color: var(--text); font-family: Arial, Helvetica, sans-serif; }
-    button, input, textarea, select { font: inherit; }
-    button { cursor: pointer; }
-    a { color: inherit; text-decoration: none; }
-    img, video { display: block; max-width: 100%; }
+    body { background: #f0f2f5; color: #050505; font-family: Arial, sans-serif; padding-bottom: 70px; }
+    .header { background: #fff; padding: 12px 16px; border-bottom: 1px solid #e4e6eb; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .header h1 { font-size: 18px; color: #1877f2; }
+    .create-btn { background: #1877f2; color: #fff; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; }
+    .feed-container { max-width: 600px; margin: 12px auto; padding: 0 8px; }
+    .moment-card { background: #fff; border-radius: 8px; border: 1px solid #e4e6eb; margin-bottom: 12px; padding: 12px; cursor: pointer; }
+    .moment-card:active { background: #f7f8fa; }
+    .moment-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .author-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #e7f3ff; flex-shrink: 0; }
+    .author-name { font-weight: bold; font-size: 14px; }
+    .moment-time { font-size: 11px; color: #65676b; }
+    .moment-message { font-size: 14px; line-height: 1.4; margin-bottom: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .verse-box { background: #e7f3ff; border-left: 4px solid #1877f2; padding: 8px; font-size: 13px; margin-bottom: 10px; font-style: italic; }
+    .media-box { position: relative; width: 100%; background: #000; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+    .media-box video, .media-box img { width: 100%; max-height: 450px; object-fit: contain; display: block; pointer-events: none; }
+    .play-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 24px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .loading, .empty { text-align: center; padding: 30px; color: #65676b; font-size: 14px; }
 
-    .topHeader { position: sticky; top: 0; z-index: 1000; background: #ffffff; border-bottom: 1px solid var(--border); }
-    .topHeaderInner { width: 100%; max-width: 680px; min-height: 56px; margin: auto; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .backButton { width: 38px; height: 38px; flex-shrink: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f0f2f5; color: var(--text); font-size: 20px; font-weight: bold; }
-    .headerTitleArea { min-width: 0; flex: 1; }
-    .headerTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: bold; }
-    .headerSubtitle { margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
-    .headerIcon { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--primary-light); color: var(--primary); font-size: 18px; }
+    /* ---------- FULL-SCREEN MOMENT VIEWER (like Facebook Stories) ---------- */
 
-    .pageContainer { width: 100%; max-width: 680px; margin: auto; padding: 12px 0 60px; }
-    .introCard { margin-bottom: 12px; padding: 16px; background: #ffffff; border-bottom: 1px solid var(--border); border-top: 1px solid var(--border); }
-    .introTitle { font-size: 18px; font-weight: bold; color: var(--text); }
-    .introText { margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--muted); }
-
-    .formCard { padding: 16px; background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-    .formSection { margin-bottom: 18px; }
-    .sectionLabel { display: block; margin-bottom: 6px; font-size: 14px; font-weight: bold; }
-    .sectionHelp { margin-top: -2px; margin-bottom: 8px; color: var(--muted); font-size: 12px; line-height: 1.4; }
-
-    .momentTypeGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .momentTypeButton { min-height: 76px; padding: 10px 6px; border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background: #ffffff; color: var(--text); text-align: center; }
-    .momentTypeButton.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
-    .momentTypeIcon { font-size: 22px; line-height: 1; }
-    .momentTypeName { font-size: 11px; font-weight: bold; }
-
-    .formInput, .formTextarea, .formSelect { width: 100%; border: 1px solid #ccd0d5; border-radius: 6px; background: #ffffff; color: var(--text); outline: none; }
-    .formInput { min-height: 42px; padding: 8px 12px; font-size: 14px; }
-    .formTextarea { min-height: 130px; padding: 10px 12px; resize: vertical; line-height: 1.45; font-size: 14px; }
-    .characterCounter { margin-top: 4px; color: var(--muted); text-align: right; font-size: 11px; }
-    .verseReferenceArea { display: none; margin-top: 10px; }
-    .verseReferenceArea.show { display: block; }
-
-    .mediaOptions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .mediaOptionButton { min-height: 42px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 6px; background: #f0f2f5; color: var(--text); font-size: 12px; font-weight: bold; }
-    .mediaOptionButton:disabled { opacity: .6; cursor: not-allowed; }
-    .hiddenFileInput { display: none; }
-
-    .mediaPreview { position: relative; display: none; margin-top: 10px; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: #000000; }
-    .mediaPreview.show { display: block; }
-    .mediaPreview img, .mediaPreview video { width: 100%; max-height: 380px; object-fit: contain; }
-    .removeMediaButton { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); color: #ffffff; font-size: 18px; font-weight: bold; }
-    .editMediaButton { position: absolute; top: 8px; left: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); color: #ffffff; font-size: 14px; }
-    .selectedMediaLabel { position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 20px; background: rgba(0,0,0,0.7); color: #ffffff; font-size: 10px; font-weight: bold; }
-
-    .uploadArea { display: none; margin-bottom: 12px; }
-    .uploadArea.show { display: block; }
-    .progressContainer { width: 100%; height: 10px; overflow: hidden; background: var(--border); border-radius: 20px; }
-    .uploadProgress { width: 0%; height: 100%; background: var(--primary); transition: width .2s ease; }
-
-    .privacyInformation { margin-top: 6px; padding: 8px 10px; border-radius: 6px; background: #f0f2f5; color: var(--muted); font-size: 11px; line-height: 1.4; }
-
-    .formMessage { display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; line-height: 1.4; }
-    .formMessage.show { display: block; }
-    .formMessage.error { background: #fdecec; color: var(--danger); }
-    .formMessage.success { background: #eaf7ee; color: var(--success); }
-    .formMessage.loading { background: var(--primary-light); color: var(--primary); }
-
-    .formActions { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
-    .cancelButton, .publishButton { min-height: 42px; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: bold; }
-    .cancelButton { flex: 0 0 32%; border: 1px solid #ccd0d5; background: #ffffff; color: var(--muted); }
-    .publishButton { flex: 1; border: 0; background: var(--primary); color: #ffffff; }
-    .publishButton:disabled { cursor: not-allowed; opacity: .6; }
-
-    .photoEditorModal { display: none; position: fixed; inset: 0; z-index: 2000; background: #000000; flex-direction: column; }
-    .photoEditorModal.show { display: flex; }
-    .photoEditorHeader { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #111111; }
-    .photoEditorHeaderButton { border: 0; background: none; color: #ffffff; font-size: 15px; font-weight: bold; padding: 4px 8px; }
-    .photoEditorDoneButton { color: #4fb0ff; }
-    .photoEditorCounterText { color: #cccccc; font-size: 12px; }
-    .photoEditorImageArea { flex: 1 1 auto; position: relative; overflow: hidden; min-height: 0; background: #000000; }
-    .photoEditorToolbar { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 12px; overflow-x: auto; background: #111111; }
-    .photoEditorToolButton { flex: 0 0 auto; padding: 8px 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 18px; background: transparent; color: #ffffff; font-size: 13px; white-space: nowrap; }
-    .photoEditorAspectButton.active { background: var(--primary); border-color: var(--primary); }
+    .storyViewer { position: fixed; inset: 0; z-index: 5000; display: none; justify-content: center; background: #000; -webkit-user-select: none; user-select: none; }
+    .storyViewer.open { display: flex; }
+    .storyFrame { position: relative; width: 100%; max-width: 480px; height: 100%; overflow: hidden; background: #111; touch-action: none; }
+    .storyContent { position: absolute; inset: 0; }
+    .storyMedia { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .storyTextBackground { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 90px 28px 60px; text-align: center; color: #fff; font-size: 24px; font-weight: bold; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .storyTextReference { margin-top: 14px; font-size: 16px; opacity: .92; }
+    .storyTextLink { margin-top: 18px; padding: 9px 16px; border-radius: 20px; background: rgba(255,255,255,.2); color: #fff; font-size: 14px; text-decoration: none; }
+    .storyShadeTop { position: absolute; top: 0; left: 0; right: 0; height: 140px; background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0)); pointer-events: none; }
+    .storyBar { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 3; height: 3px; overflow: hidden; border-radius: 3px; background: rgba(255,255,255,.35); pointer-events: none; }
+    .storyBarFill { width: 0%; height: 100%; background: #fff; }
+    .storyHeader { position: absolute; top: 22px; left: 12px; right: 12px; z-index: 3; display: flex; align-items: center; gap: 10px; color: #fff; }
+    .storyAvatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; object-fit: cover; background: #e7f3ff; border: 2px solid #fff; }
+    .storyAuthor { min-width: 0; flex: 1; pointer-events: none; }
+    .storyAuthorName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: bold; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+    .storyAuthorTime { margin-top: 2px; font-size: 12px; opacity: .9; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+    .storyIconButton { width: 38px; height: 38px; flex-shrink: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.4); color: #fff; font-size: 18px; cursor: pointer; }
+    .storyCaption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: none; max-height: 45%; overflow: hidden; padding: 70px 18px 34px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.72)); color: #fff; font-size: 17px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; }
+    .storyCaptionReference { margin-top: 6px; font-size: 14px; opacity: .9; }
   </style>
 </head>
 <body>
 
-  <header class="topHeader">
-    <div class="topHeaderInner">
-      <a href="faith-moments.html" class="backButton" aria-label="Back">←</a>
-      <div class="headerTitleArea">
-        <h1 class="headerTitle">Create Faith Moment</h1>
-        <div class="headerSubtitle">SABASABA Gospel Ministry</div>
-      </div>
-      <div class="headerIcon">🌅</div>
-    </div>
+  <header class="header">
+    <h1>🌅 Faith Moments</h1>
+    <a href="create-faith-moment.html" class="create-btn">+ Create Moment</a>
   </header>
 
-  <main class="pageContainer">
-    <div class="introCard">
-      <div class="introTitle">Share Your Faith Moment</div>
-      <div class="introText">Post an encouraging word, scripture, prayer, or testimony that will appear in community moments for 24 hours.</div>
-    </div>
-
-    <div class="formCard">
-      <div id="formMessage" class="formMessage"></div>
-
-      <form id="faithMomentForm">
-        <div class="formSection">
-          <label class="sectionLabel">Moment Type</label>
-          <div class="momentTypeGrid">
-            <button type="button" class="momentTypeButton active" data-type="encouragement">
-              <span class="momentTypeIcon">🕊️</span>
-              <span class="momentTypeName">Encouragement</span>
-            </button>
-            <button type="button" class="momentTypeButton" data-type="scripture">
-              <span class="momentTypeIcon">📖</span>
-              <span class="momentTypeName">Scripture</span>
-            </button>
-            <button type="button" class="momentTypeButton" data-type="testimony">
-              <span class="momentTypeIcon">✨</span>
-              <span class="momentTypeName">Testimony</span>
-            </button>
-          </div>
-          <input type="hidden" id="momentTypeInput" value="encouragement">
-        </div>
-
-        <div id="verseReferenceArea" class="formSection verseReferenceArea">
-          <label class="sectionLabel" for="verseReferenceInput">Scripture Reference</label>
-          <input type="text" id="verseReferenceInput" class="formInput" placeholder="e.g., John 3:16">
-        </div>
-
-        <div class="formSection">
-          <label class="sectionLabel" for="momentMessageInput">Your Message</label>
-          <div class="sectionHelp">Write a short, uplifting message for the community.</div>
-          <textarea id="momentMessageInput" class="formTextarea" placeholder="What is God laying on your heart today?" maxlength="500"></textarea>
-          <div id="characterCounter" class="characterCounter">500 characters remaining</div>
-        </div>
-
-        <div class="formSection">
-          <label class="sectionLabel">Background Photo or Video (Optional)</label>
-          <div class="sectionHelp">Add a visual background to make your faith moment stand out. Photos up to 10 MB, videos up to 30 MB.</div>
-          <div class="mediaOptions">
-            <button type="button" id="choosePhotoBtn" class="mediaOptionButton">📷 Choose Photo</button>
-            <button type="button" id="chooseVideoBtn" class="mediaOptionButton">🎥 Choose Video</button>
-          </div>
-          <input type="file" id="mediaFileInput" class="hiddenFileInput" accept="image/*,video/*">
-
-          <div id="mediaPreview" class="mediaPreview">
-            <div id="previewContainer"></div>
-            <button type="button" id="editMediaBtn" class="editMediaButton" title="Edit photo">✏️</button>
-            <button type="button" id="removeMediaBtn" class="removeMediaButton" title="Remove media">×</button>
-            <div id="selectedMediaLabel" class="selectedMediaLabel">Photo selected</div>
-          </div>
-        </div>
-
-        <div id="uploadArea" class="uploadArea">
-          <div class="progressContainer"><div id="uploadProgress" class="uploadProgress"></div></div>
-        </div>
-
-        <div class="privacyInformation">Faith moments are visible to all community members and automatically expire after 24 hours.</div>
-
-        <div class="formActions">
-          <a href="faith-moments.html" class="cancelButton">Cancel</a>
-          <button type="submit" id="publishButton" class="publishButton">Share Faith Moment</button>
-        </div>
-      </form>
+  <main class="feed-container">
+    <div id="momentsFeed">
+      <div class="loading">Loading faith moments...</div>
     </div>
   </main>
 
-  <div id="photoEditorModal" class="photoEditorModal" aria-hidden="true">
-    <div class="photoEditorHeader">
-      <button type="button" id="photoEditorCancelButton" class="photoEditorHeaderButton">Cancel</button>
-      <span id="photoEditorCounter" class="photoEditorCounterText">Edit Photo</span>
-      <button type="button" id="photoEditorDoneButton" class="photoEditorHeaderButton photoEditorDoneButton">Done</button>
-    </div>
-    <div class="photoEditorImageArea">
-      <img id="photoEditorImage" src="" alt="Crop preview">
-    </div>
-    <div class="photoEditorToolbar">
-      <button type="button" id="photoEditorRotateLeftButton" class="photoEditorToolButton">Rotate ↺</button>
-      <button type="button" id="photoEditorRotateRightButton" class="photoEditorToolButton">Rotate ↻</button>
-      <button type="button" class="photoEditorToolButton photoEditorAspectButton active" data-ratio="0.5625">Story (9:16)</button>
-      <button type="button" class="photoEditorToolButton photoEditorAspectButton" data-ratio="1">Square (1:1)</button>
-      <button type="button" class="photoEditorToolButton photoEditorAspectButton" data-ratio="NaN">Free</button>
+  <!-- FULL-SCREEN VIEWER -->
+  <div id="storyViewer" class="storyViewer" aria-hidden="true">
+    <div id="storyFrame" class="storyFrame">
+      <div id="storyContent" class="storyContent"></div>
+      <div class="storyShadeTop"></div>
+      <div class="storyBar"><div id="storyBarFill" class="storyBarFill"></div></div>
+      <div class="storyHeader">
+        <img id="storyAvatar" class="storyAvatar" alt="">
+        <div class="storyAuthor">
+          <div id="storyName" class="storyAuthorName"></div>
+          <div id="storyTime" class="storyAuthorTime"></div>
+        </div>
+        <button id="storyMute" class="storyIconButton" type="button" aria-label="Sound on or off" style="display:none;">🔊</button>
+        <button id="storyClose" class="storyIconButton" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="storyCaption" class="storyCaption"></div>
     </div>
   </div>
 
   <script type="module">
-    /* Firebase is still used for sign-in and Firestore.
-       Photos and videos now upload to ImageKit (no Firebase Storage). */
-    import {
-      auth,
-      db,
-      collection,
-      addDoc,
-      doc,
-      getDoc,
-      getDocs,
-      deleteDoc,
-      query,
-      where,
-      serverTimestamp,
-      onAuthStateChanged
-    } from "./firebase.js";
+    import { db, auth, collection, getDocs, query, orderBy, onAuthStateChanged } from "./firebase.js";
 
-    const imagekitPublicKey = "public_RMynf3IEhbVAkjTfzqWnp5moKCY=";
-    const imagekitAuthEndpoint = "https://sabasabawk-github-io.vercel.app/api/imagekit-auth";
-    const imagekitUploadUrl = "https://upload.imagekit.io/api/v1/files/upload";
+    /* Blue head shown when someone has no picture or the picture is broken */
+    const DEFAULT_AVATAR =
+      "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
+        '<defs><clipPath id="c"><circle cx="100" cy="100" r="100"/></clipPath></defs>' +
+        '<circle cx="100" cy="100" r="100" fill="#e7f3ff"/>' +
+        '<g clip-path="url(#c)" fill="#1877f2">' +
+        '<circle cx="100" cy="76" r="38"/>' +
+        '<path d="M24 200c0-44 33-76 76-76s76 32 76 76z"/></g></svg>'
+      );
 
-    const MAXIMUM_PHOTO_BYTES = 10 * 1024 * 1024;
-    const MAXIMUM_VIDEO_BYTES = 30 * 1024 * 1024;
-    const AUTH_TIMEOUT_MS = 15000;
+    const TEXT_GRADIENTS = [
+      "linear-gradient(160deg,#087bd1,#0c5aa0)",
+      "linear-gradient(160deg,#7b2ff7,#4a1a9c)",
+      "linear-gradient(160deg,#e8590c,#a12d00)",
+      "linear-gradient(160deg,#0f9d58,#056b3a)",
+      "linear-gradient(160deg,#c2185b,#7b0f3a)"
+    ];
+
+    const TYPE_LABELS = {
+      verse: "Bible Verse",
+      prayer: "Prayer",
+      testimony: "Testimony",
+      photo: "Photo",
+      video: "Video",
+      text: "Encouragement",
+      encouragement: "Encouragement",
+      scripture: "Scripture"
+    };
+
+    const PHOTO_MS = 6000;
+    const TEXT_MS = 7000;
+
+    const feedContainer = document.getElementById("momentsFeed");
 
     let currentUser = null;
-    let currentUserProfile = null;
-    let selectedFile = null;
-    let selectedFileType = "none";
-    let objectUrl = null;
-    let cropper = null;
-    let activeUploadRequest = null;
-    let isPublishing = false;
+    let moments = [];
+    let deepLinkHandled = false;
 
-    const form = document.getElementById("faithMomentForm");
-    const momentTypeButtons = document.querySelectorAll(".momentTypeButton");
-    const momentTypeInput = document.getElementById("momentTypeInput");
-    const verseReferenceArea = document.getElementById("verseReferenceArea");
-    const verseReferenceInput = document.getElementById("verseReferenceInput");
-    const momentMessageInput = document.getElementById("momentMessageInput");
-    const characterCounter = document.getElementById("characterCounter");
-    const choosePhotoBtn = document.getElementById("choosePhotoBtn");
-    const chooseVideoBtn = document.getElementById("chooseVideoBtn");
-    const mediaFileInput = document.getElementById("mediaFileInput");
-    const mediaPreview = document.getElementById("mediaPreview");
-    const previewContainer = document.getElementById("previewContainer");
-    const removeMediaBtn = document.getElementById("removeMediaBtn");
-    const editMediaBtn = document.getElementById("editMediaBtn");
-    const selectedMediaLabel = document.getElementById("selectedMediaLabel");
-    const formMessage = document.getElementById("formMessage");
-    const publishButton = document.getElementById("publishButton");
-    const uploadArea = document.getElementById("uploadArea");
-    const uploadProgress = document.getElementById("uploadProgress");
+    /* ---------- helpers ---------- */
 
-    const photoEditorModal = document.getElementById("photoEditorModal");
-    const photoEditorImage = document.getElementById("photoEditorImage");
-    const photoEditorCancelButton = document.getElementById("photoEditorCancelButton");
-    const photoEditorDoneButton = document.getElementById("photoEditorDoneButton");
-    const photoEditorRotateLeftButton = document.getElementById("photoEditorRotateLeftButton");
-    const photoEditorRotateRightButton = document.getElementById("photoEditorRotateRightButton");
-    const photoEditorAspectButtons = document.querySelectorAll(".photoEditorAspectButton");
-
-    /* ---------- HELPERS ---------- */
-
-    function showMsg(text, type) {
-      formMessage.textContent = text;
-      formMessage.className = `formMessage show ${type}`;
+    function escapeHTML(value) {
+      return String(value == null ? "" : value).replace(/[&<>'"]/g,
+        tag => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[tag] || tag)
+      );
     }
 
-    function setPublishing(active) {
-      isPublishing = active;
-      publishButton.disabled = active;
-      publishButton.textContent = active ? "Publishing..." : "Share Faith Moment";
-      choosePhotoBtn.disabled = active;
-      chooseVideoBtn.disabled = active;
+    /* Only real web links are ever used for pictures and videos */
+    function safeUrl(value) {
+      const text = String(value == null ? "" : value).trim();
+      return /^https?:\/\//i.test(text) ? text : "";
     }
 
-    function resetUploadDisplay() {
-      uploadArea.classList.remove("show");
-      uploadProgress.style.width = "0%";
+    function isVideoUrl(url) {
+      return /\.(mp4|mov|webm|m4v|3gp|mkv|ogv)(\?|#|$)/i.test(url) || url.indexOf("/video/upload/") !== -1;
     }
 
-    /* Checks that this device can actually play the chosen video */
-    function canBrowserPlayVideo(file) {
-      return new Promise((resolve) => {
-        const v = document.createElement("video");
-        const url = URL.createObjectURL(file);
-        let finished = false;
-
-        const done = (ok) => {
-          if (finished) return;
-          finished = true;
-          URL.revokeObjectURL(url);
-          resolve(ok);
-        };
-
-        v.preload = "metadata";
-        v.muted = true;
-        v.onloadedmetadata = () => done(v.videoWidth > 0);
-        v.onerror = () => done(false);
-        setTimeout(() => done(false), 8000);
-        v.src = url;
-      });
+    function firstValue(...values) {
+      for (const value of values) {
+        if (value !== undefined && value !== null && String(value).trim() !== "") {
+          return String(value).trim();
+        }
+      }
+      return "";
     }
 
-    /* ---------- AUTH ---------- */
+    function typeLabel(post) {
+      const raw = String(post.momentType || post.type || "encouragement").toLowerCase();
+      return TYPE_LABELS[raw] || (raw.charAt(0).toUpperCase() + raw.slice(1));
+    }
 
-    onAuthStateChanged(auth, async (user) => {
+    function getMedia(post) {
+      const video = safeUrl(post.videoUrl);
+      const image = safeUrl(post.imageUrl);
+      const generic = safeUrl(post.mediaUrl);
+
+      if (video) return { type: "video", url: video };
+      if (generic && String(post.mediaType || "").toLowerCase() === "video") return { type: "video", url: generic };
+      if (image) return { type: "image", url: image };
+      if (generic) return { type: isVideoUrl(generic) ? "video" : "image", url: generic };
+      return { type: "none", url: "" };
+    }
+
+    function gradientFor(id) {
+      let total = 0;
+      String(id || "").split("").forEach(ch => { total += ch.charCodeAt(0); });
+      return TEXT_GRADIENTS[total % TEXT_GRADIENTS.length];
+    }
+
+    function timeSince(date) {
+      const seconds = Math.floor((Date.now() - date) / 1000);
+      let interval = seconds / 31536000;
+      if (interval > 1) return Math.floor(interval) + "y ago";
+      interval = seconds / 2592000;
+      if (interval > 1) return Math.floor(interval) + "mo ago";
+      interval = seconds / 86400;
+      if (interval > 1) return Math.floor(interval) + "d ago";
+      interval = seconds / 3600;
+      if (interval > 1) return Math.floor(interval) + "h ago";
+      interval = seconds / 60;
+      if (interval > 1) return Math.floor(interval) + "m ago";
+      return "Just now";
+    }
+
+    /* ---------- loading ---------- */
+
+    onAuthStateChanged(auth, (user) => {
       if (!user) {
         window.location.replace("login.html");
         return;
       }
       currentUser = user;
+      loadFaithMoments();
+    });
+
+    async function loadFaithMoments() {
       try {
-        const userDoc = await getDoc(doc(db, "users", user.uid));
-        if (userDoc.exists()) currentUserProfile = userDoc.data();
-      } catch (err) {
-        console.error("Profile load error:", err);
-      }
-    });
+        const q = query(collection(db, "faithMoments"), orderBy("timestamp", "desc"));
+        const snapshot = await getDocs(q);
 
-    /* ---------- MOMENT TYPE ---------- */
+        moments = [];
+        const now = Date.now();
 
-    momentTypeButtons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        momentTypeButtons.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const type = btn.dataset.type;
-        momentTypeInput.value = type;
-        if (type === "scripture") {
-          verseReferenceArea.classList.add("show");
-        } else {
-          verseReferenceArea.classList.remove("show");
-          verseReferenceInput.value = "";
-        }
-      });
-    });
+        snapshot.forEach((docSnap) => {
+          const post = docSnap.data();
 
-    momentMessageInput.addEventListener("input", () => {
-      const remaining = 500 - momentMessageInput.value.length;
-      characterCounter.textContent = `${remaining} characters remaining`;
-    });
+          const createdAt = post.timestamp && post.timestamp.toMillis
+            ? post.timestamp.toMillis()
+            : (post.timestamp && post.timestamp.seconds ? post.timestamp.seconds * 1000 : now);
 
-    /* ---------- MEDIA PICKER ---------- */
+          if ((now - createdAt) > (24 * 60 * 60 * 1000)) return;
 
-    choosePhotoBtn.addEventListener("click", () => {
-      mediaFileInput.value = "";
-      mediaFileInput.accept = "image/*";
-      mediaFileInput.click();
-    });
+          /* "Only Me" moments are shown only to their owner */
+          const ownerId = firstValue(post.userId, post.authorId, post.uid);
+          const isOwn = Boolean(currentUser && ownerId && ownerId === currentUser.uid);
+          const privacy = String(post.privacy || "everyone").toLowerCase();
+          if (privacy !== "everyone" && !isOwn) return;
 
-    chooseVideoBtn.addEventListener("click", () => {
-      mediaFileInput.value = "";
-      mediaFileInput.accept = "video/*";
-      mediaFileInput.click();
-    });
-
-    function clearSelectedMedia() {
-      selectedFile = null;
-      selectedFileType = "none";
-      mediaFileInput.value = "";
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      objectUrl = null;
-      previewContainer.innerHTML = "";
-      mediaPreview.classList.remove("show");
-    }
-
-    mediaFileInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      formMessage.className = "formMessage";
-
-      const isImage = file.type.startsWith("image/");
-      const isVideo = file.type.startsWith("video/");
-
-      if (!isImage && !isVideo) {
-        showMsg("Please select a valid photo or video.", "error");
-        return;
-      }
-
-      if (isImage && file.size > MAXIMUM_PHOTO_BYTES) {
-        mediaFileInput.value = "";
-        showMsg("Photo must be 10 MB or smaller.", "error");
-        return;
-      }
-
-      if (isVideo) {
-        if (file.size > MAXIMUM_VIDEO_BYTES) {
-          mediaFileInput.value = "";
-          showMsg("Video must be 30 MB or smaller. Please choose a shorter video.", "error");
-          return;
-        }
-
-        showMsg("Checking your video...", "loading");
-        const playable = await canBrowserPlayVideo(file);
-
-        if (!playable) {
-          mediaFileInput.value = "";
-          showMsg("This video format can't be played. Record or convert it to MP4 (H.264) and try again.", "error");
-          return;
-        }
-
-        formMessage.className = "formMessage";
-      }
-
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      selectedFile = file;
-      objectUrl = URL.createObjectURL(file);
-      previewContainer.innerHTML = "";
-
-      if (isImage) {
-        selectedFileType = "image";
-        const img = document.createElement("img");
-        img.src = objectUrl;
-        previewContainer.appendChild(img);
-        selectedMediaLabel.textContent = "Photo selected";
-        editMediaBtn.style.display = "flex";
-      } else {
-        selectedFileType = "video";
-        const vid = document.createElement("video");
-        vid.src = objectUrl;
-        vid.controls = true;
-        vid.playsInline = true;
-        previewContainer.appendChild(vid);
-        selectedMediaLabel.textContent = "Video selected";
-        editMediaBtn.style.display = "none";
-      }
-
-      mediaPreview.classList.add("show");
-    });
-
-    removeMediaBtn.addEventListener("click", () => {
-      if (activeUploadRequest) {
-        activeUploadRequest.abort();
-        activeUploadRequest = null;
-      }
-      resetUploadDisplay();
-      clearSelectedMedia();
-    });
-
-    /* ---------- PHOTO EDITOR ---------- */
-
-    editMediaBtn.addEventListener("click", () => {
-      if (selectedFileType !== "image" || !objectUrl) return;
-      photoEditorImage.src = objectUrl;
-      photoEditorModal.classList.add("show");
-      photoEditorModal.setAttribute("aria-hidden", "false");
-
-      photoEditorAspectButtons.forEach((b) =>
-        b.classList.toggle("active", b.dataset.ratio === "0.5625")
-      );
-
-      if (cropper) cropper.destroy();
-      cropper = new Cropper(photoEditorImage, {
-        viewMode: 1,
-        dragMode: "move",
-        autoCropArea: 1,
-        aspectRatio: 9 / 16,
-      });
-    });
-
-    photoEditorCancelButton.addEventListener("click", () => {
-      photoEditorModal.classList.remove("show");
-      photoEditorModal.setAttribute("aria-hidden", "true");
-      if (cropper) { cropper.destroy(); cropper = null; }
-    });
-
-    photoEditorRotateLeftButton.addEventListener("click", () => { if (cropper) cropper.rotate(-90); });
-    photoEditorRotateRightButton.addEventListener("click", () => { if (cropper) cropper.rotate(90); });
-
-    photoEditorAspectButtons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        photoEditorAspectButtons.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        if (cropper) cropper.setAspectRatio(Number(btn.dataset.ratio));
-      });
-    });
-
-    photoEditorDoneButton.addEventListener("click", () => {
-      if (!cropper) return;
-      const canvas = cropper.getCroppedCanvas({ maxWidth: 1080, maxHeight: 1920 });
-      if (!canvas) return;
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        selectedFile = new File([blob], "faith-moment.jpg", { type: "image/jpeg" });
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
-        objectUrl = URL.createObjectURL(selectedFile);
-        previewContainer.innerHTML = "";
-        const img = document.createElement("img");
-        img.src = objectUrl;
-        previewContainer.appendChild(img);
-        photoEditorModal.classList.remove("show");
-        photoEditorModal.setAttribute("aria-hidden", "true");
-        cropper.destroy();
-        cropper = null;
-      }, "image/jpeg", 0.9);
-    });
-
-    /* ---------- IMAGEKIT UPLOAD ---------- */
-
-    async function getImagekitAuthParameters() {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), AUTH_TIMEOUT_MS);
-
-      try {
-        const response = await fetch(imagekitAuthEndpoint, { signal: controller.signal });
-
-        if (!response.ok) {
-          throw new Error(`Could not authenticate upload (${response.status}).`);
-        }
-
-        return await response.json();
-
-      } catch (error) {
-        if (error.name === "AbortError") {
-          throw new Error("The upload server did not respond. Please try again.");
-        }
-        throw error;
-
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    async function uploadToImagekit(file, onProgress) {
-      const authParameters = await getImagekitAuthParameters();
-
-      return new Promise((resolve, reject) => {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("fileName", file.name || (file.type.startsWith("video/") ? "moment.mp4" : "moment.jpg"));
-        formData.append("publicKey", imagekitPublicKey);
-        formData.append("signature", authParameters.signature);
-        formData.append("expire", authParameters.expire);
-        formData.append("token", authParameters.token);
-        formData.append("folder", "/sabasaba-moments");
-
-        const request = new XMLHttpRequest();
-        activeUploadRequest = request;
-
-        request.open("POST", imagekitUploadUrl, true);
-        request.timeout = 300000;
-
-        request.upload.addEventListener("progress", (event) => {
-          if (event.lengthComputable && typeof onProgress === "function") {
-            onProgress(Math.round((event.loaded / event.total) * 100));
-          }
-        });
-
-        request.addEventListener("load", () => {
-          activeUploadRequest = null;
-
-          try {
-            const response = JSON.parse(request.responseText);
-
-            if (request.status < 200 || request.status >= 300) {
-              throw new Error(response?.message || "Upload failed.");
-            }
-
-            if (!response.url) throw new Error("No URL returned.");
-
-            resolve(response.url);
-
-          } catch (error) {
-            reject(error);
-          }
-        });
-
-        request.addEventListener("error", () => {
-          activeUploadRequest = null;
-          reject(new Error("Network error. Check your connection and try again."));
-        });
-
-        request.addEventListener("timeout", () => {
-          activeUploadRequest = null;
-          reject(new Error("Upload timed out. Check your connection and try again."));
-        });
-
-        request.addEventListener("abort", () => {
-          activeUploadRequest = null;
-          reject(new Error("Upload cancelled."));
-        });
-
-        request.send(formData);
-      });
-    }
-
-    /* ---------- PUBLISH ---------- */
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (isPublishing) return;
-
-      if (!currentUser) {
-        showMsg("Please sign in first.", "error");
-        return;
-      }
-
-      const message = momentMessageInput.value.trim();
-      if (!message && !selectedFile) {
-        showMsg("Please enter a message or choose background media.", "error");
-        return;
-      }
-
-      setPublishing(true);
-      showMsg("Preparing upload...", "loading");
-
-      try {
-        let mediaUrl = "";
-        let mediaType = selectedFileType;
-        let imageUrl = "";
-        let videoUrl = "";
-
-        if (selectedFile) {
-          uploadArea.classList.add("show");
-          uploadProgress.style.width = "0%";
-
-          mediaUrl = await uploadToImagekit(selectedFile, (progress) => {
-            uploadProgress.style.width = `${progress}%`;
-            showMsg(`Uploading ${mediaType === "video" ? "video" : "photo"}: ${progress}%`, "loading");
+          moments.push({
+            id: docSnap.id,
+            data: post,
+            createdAt: createdAt,
+            isOwn: isOwn,
+            name: firstValue(post.authorName, post.name, post.fullName, "Community Member"),
+            avatar: safeUrl(firstValue(post.authorPicture, post.profilePicture, post.picture, post.photoURL)) || DEFAULT_AVATAR,
+            media: getMedia(post),
+            message: String(post.message || "").trim(),
+            reference: String(post.verseReference || "").trim()
           });
-
-          if (mediaType === "video") {
-            videoUrl = mediaUrl;
-          } else if (mediaType === "image") {
-            imageUrl = mediaUrl;
-          }
-        }
-
-        const authorName = currentUserProfile?.fullName || currentUserProfile?.name || currentUser.displayName || "Community Member";
-        const authorPicture = currentUserProfile?.picture || currentUserProfile?.profilePicture || currentUser.photoURL || "";
-
-        /* One active moment per user */
-        const oldMomentIds = [];
-        const twentyFourHours = 24 * 60 * 60 * 1000;
-
-        for (const fieldName of ["userId", "authorId", "uid"]) {
-          try {
-            const found = await getDocs(query(collection(db, "faithMoments"), where(fieldName, "==", currentUser.uid)));
-            found.forEach((momentDoc) => {
-              const data = momentDoc.data();
-              const created = data.timestamp?.toDate ? data.timestamp.toDate() : null;
-              const stillActive = !created || (created.getTime() + twentyFourHours) > Date.now();
-              if (stillActive && !oldMomentIds.includes(momentDoc.id)) {
-                oldMomentIds.push(momentDoc.id);
-              }
-            });
-          } catch (err) { console.warn(err); }
-        }
-
-        if (oldMomentIds.length > 0) {
-          const replaceIt = window.confirm("You already have an active Moment. Replace it with this new one?");
-          if (!replaceIt) {
-            showMsg("Cancelled.", "error");
-            resetUploadDisplay();
-            setPublishing(false);
-            return;
-          }
-          await Promise.all(oldMomentIds.map((id) => deleteDoc(doc(db, "faithMoments", id))));
-        }
-
-        showMsg("Saving moment...", "loading");
-
-        await addDoc(collection(db, "faithMoments"), {
-          userId: currentUser.uid,
-          authorName: authorName,
-          authorPicture: authorPicture,
-          name: authorName,
-          profilePicture: authorPicture,
-          momentType: momentTypeInput.value,
-          verseReference: verseReferenceInput.value.trim(),
-          message: message,
-          mediaType: mediaType,
-          mediaUrl: mediaUrl,
-          imageUrl: imageUrl,
-          videoUrl: videoUrl,
-          timestamp: serverTimestamp(),
-          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
         });
 
-        showMsg("Faith moment published successfully!", "success");
-        resetUploadDisplay();
-        setTimeout(() => { window.location.replace("faith-moments.html"); }, 1200);
+        renderList();
+        openDeepLinkedMoment();
 
       } catch (err) {
-        console.error(err);
-        resetUploadDisplay();
-        showMsg(err.message || "Failed to publish moment.", "error");
-        setPublishing(false);
+        console.error("Error loading moments:", err);
+        feedContainer.innerHTML = `<div class="empty" style="color:red;">Failed to load moments. Please refresh.</div>`;
+      }
+    }
+
+    function renderList() {
+      if (moments.length === 0) {
+        feedContainer.innerHTML = `<div class="empty">No active faith moments right now. Be the first to share!</div>`;
+        return;
+      }
+
+      feedContainer.innerHTML = moments.map((m, index) => {
+        let mediaHTML = "";
+
+        if (m.media.type === "video") {
+          mediaHTML = `
+            <div class="media-box">
+              <video class="list-media" src="${escapeHTML(m.media.url)}#t=0.1" muted playsinline preload="metadata"></video>
+              <div class="play-badge">▶</div>
+            </div>`;
+        } else if (m.media.type === "image") {
+          mediaHTML = `
+            <div class="media-box">
+              <img class="list-media" src="${escapeHTML(m.media.url)}" alt="Faith moment photo" loading="lazy">
+            </div>`;
+        }
+
+        const verseHTML = m.reference ? `<div class="verse-box">📖 <b>${escapeHTML(m.reference)}</b></div>` : "";
+        const messageHTML = m.message ? `<div class="moment-message">${escapeHTML(m.message)}</div>` : "";
+
+        return `
+          <div class="moment-card" data-index="${index}" role="button" tabindex="0">
+            <div class="moment-header">
+              <img src="${escapeHTML(m.avatar)}" class="author-avatar" alt="">
+              <div>
+                <div class="author-name">${escapeHTML(m.isOwn ? m.name + " (You)" : m.name)}</div>
+                <div class="moment-time">${escapeHTML(timeSince(m.createdAt))} • ${escapeHTML(typeLabel(m.data))}</div>
+              </div>
+            </div>
+            ${verseHTML}
+            ${messageHTML}
+            ${mediaHTML}
+          </div>`;
+      }).join("");
+    }
+
+    /* A broken avatar becomes the blue head; a broken picture or video is hidden */
+    feedContainer.addEventListener("error", (event) => {
+      const el = event.target;
+      if (!el || !el.tagName) return;
+
+      if (el.tagName === "IMG" && el.classList.contains("author-avatar")) {
+        if (el.src !== DEFAULT_AVATAR) el.src = DEFAULT_AVATAR;
+        return;
+      }
+
+      if (el.classList && el.classList.contains("list-media")) {
+        const box = el.closest(".media-box");
+        if (box) box.remove();
+      }
+    }, true);
+
+    feedContainer.addEventListener("click", (event) => {
+      const card = event.target.closest(".moment-card");
+      if (!card) return;
+      openViewer(Number(card.dataset.index));
+    });
+
+    feedContainer.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const card = event.target.closest(".moment-card");
+      if (!card) return;
+      event.preventDefault();
+      openViewer(Number(card.dataset.index));
+    });
+
+    /* ?moment=ID opens that Moment full screen (used after publishing) */
+    function openDeepLinkedMoment() {
+      if (deepLinkHandled) return;
+      deepLinkHandled = true;
+
+      const wantedId = new URLSearchParams(window.location.search).get("moment");
+      if (!wantedId) return;
+
+      const index = moments.findIndex(m => m.id === wantedId);
+      if (index >= 0) openViewer(index);
+    }
+
+    /* =====================================================
+       FULL-SCREEN VIEWER
+       Tap right = next, tap left = previous,
+       press and hold = pause, swipe down or Back = close
+    ===================================================== */
+
+    const viewer = document.getElementById("storyViewer");
+    const frame = document.getElementById("storyFrame");
+    const contentEl = document.getElementById("storyContent");
+    const barFill = document.getElementById("storyBarFill");
+    const avatarEl = document.getElementById("storyAvatar");
+    const nameEl = document.getElementById("storyName");
+    const timeEl = document.getElementById("storyTime");
+    const muteBtn = document.getElementById("storyMute");
+    const closeBtn = document.getElementById("storyClose");
+    const captionEl = document.getElementById("storyCaption");
+
+    let storyIndex = -1;
+    let token = 0;
+    let raf = 0;
+    let elapsed = 0;
+    let duration = PHOTO_MS;
+    let lastTick = 0;
+    let holdPaused = false;
+    let mediaLoading = false;
+    let muted = false;
+    let videoEl = null;
+    let historyPushed = false;
+    let pointer = null;
+
+    function isViewerOpen() {
+      return viewer.classList.contains("open");
+    }
+
+    function setProgress(ratio) {
+      const clamped = Math.max(0, Math.min(1, ratio || 0));
+      barFill.style.width = (clamped * 100) + "%";
+    }
+
+    function updateMuteButton() {
+      muteBtn.textContent = muted ? "🔇" : "🔊";
+      if (videoEl) videoEl.muted = muted;
+    }
+
+    function stopPlayback() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+
+      if (videoEl) {
+        try { videoEl.pause(); } catch (e) { /* not important */ }
+        videoEl.removeAttribute("src");
+        try { videoEl.load(); } catch (e) { /* not important */ }
+      }
+
+      videoEl = null;
+      mediaLoading = false;
+    }
+
+    /* photo and text Moments run on a timer */
+    function startTimer(ms) {
+      duration = ms;
+      elapsed = 0;
+      lastTick = performance.now();
+      mediaLoading = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    }
+
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+
+      /* cap the step so coming back to the app never skips ahead */
+      const step = Math.min(now - lastTick, 100);
+      lastTick = now;
+
+      if (holdPaused || mediaLoading || document.hidden) return;
+
+      elapsed += step;
+      setProgress(elapsed / duration);
+
+      if (elapsed >= duration) nextStory();
+    }
+
+    function holdPause() {
+      holdPaused = true;
+      if (videoEl) videoEl.pause();
+    }
+
+    function holdResume() {
+      holdPaused = false;
+      if (videoEl && !document.hidden) {
+        const p = videoEl.play();
+        if (p && p.catch) p.catch(() => {});
+      }
+    }
+
+    function renderTextStory(m, note, linkUrl, detail) {
+      contentEl.innerHTML = "";
+      captionEl.innerHTML = "";
+      captionEl.style.display = "none";
+      muteBtn.style.display = "none";
+
+      const box = document.createElement("div");
+      box.className = "storyTextBackground";
+      box.style.background = gradientFor(m.id);
+
+      const body = document.createElement("div");
+      body.textContent = m.message || (m.reference ? "" : (note || ""));
+      if (body.textContent) box.appendChild(body);
+
+      if (m.reference) {
+        const ref = document.createElement("div");
+        ref.className = "storyTextReference";
+        ref.textContent = "📖 " + m.reference;
+        box.appendChild(ref);
+      }
+
+      if (linkUrl) {
+        const link = document.createElement("a");
+        link.className = "storyTextLink";
+        link.href = linkUrl;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "Open video directly";
+        box.appendChild(link);
+      }
+
+      if (detail) {
+        const info = document.createElement("div");
+        info.style.cssText = "margin-top:18px;max-width:88%;font-size:12px;line-height:1.4;opacity:.85;word-break:break-all;text-align:center;user-select:text;-webkit-user-select:text;white-space:pre-line;";
+        info.textContent = detail;
+        box.appendChild(info);
+      }
+
+      contentEl.appendChild(box);
+      startTimer(TEXT_MS);
+    }
+
+    function showStory(index) {
+      if (index >= moments.length) {
+        closeViewer();
+        return;
+      }
+
+      const safeIndex = Math.max(0, index);
+      const m = moments[safeIndex];
+      if (!m) {
+        closeViewer();
+        return;
+      }
+
+      stopPlayback();
+      const myToken = ++token;
+      storyIndex = safeIndex;
+      holdPaused = false;
+
+      nameEl.textContent = m.isOwn ? "Your Moment" : m.name;
+      timeEl.textContent = timeSince(m.createdAt) + " • " + typeLabel(m.data);
+
+      avatarEl.onerror = function () {
+        avatarEl.onerror = null;
+        avatarEl.src = DEFAULT_AVATAR;
+      };
+      avatarEl.src = m.avatar;
+
+      setProgress(0);
+      contentEl.innerHTML = "";
+      captionEl.innerHTML = "";
+      captionEl.style.display = "none";
+      muteBtn.style.display = "none";
+
+      const media = m.media;
+
+      if (media.type === "none") {
+        renderTextStory(m, "");
+        return;
+      }
+
+      /* caption under a photo or video */
+      if (m.message || m.reference) {
+        if (m.message) {
+          const captionText = document.createElement("div");
+          captionText.textContent = m.message;
+          captionEl.appendChild(captionText);
+        }
+        if (m.reference) {
+          const captionRef = document.createElement("div");
+          captionRef.className = "storyCaptionReference";
+          captionRef.textContent = "📖 " + m.reference;
+          captionEl.appendChild(captionRef);
+        }
+        captionEl.style.display = "block";
+      }
+
+      const fallback = function () {
+        if (token !== myToken) return;
+
+        /* read the reason BEFORE stopPlayback() clears the video */
+        let detail = "";
+        if (media.type === "video") {
+          const code = videoEl && videoEl.error ? videoEl.error.code : 0;
+          const names = { 1: "aborted", 2: "network problem", 3: "could not decode", 4: "file or format not supported" };
+          detail = "Reason code " + code + (names[code] ? " (" + names[code] + ")" : "") + "\n" + media.url;
+        }
+
+        stopPlayback();
+        renderTextStory(
+          m,
+          media.type === "video" ? "This video could not be played." : "This picture could not be loaded.",
+          media.type === "video" ? media.url : "",
+          detail
+        );
+      };
+
+      if (media.type === "image") {
+        const img = document.createElement("img");
+        img.className = "storyMedia";
+        img.alt = "Faith Moment";
+        mediaLoading = true;
+
+        img.addEventListener("load", function () {
+          if (token === myToken) startTimer(PHOTO_MS);
+        }, { once: true });
+
+        img.addEventListener("error", fallback, { once: true });
+        img.src = media.url;
+        contentEl.appendChild(img);
+
+        /* keep the timer loop alive while the picture loads */
+        duration = PHOTO_MS;
+        elapsed = 0;
+        lastTick = performance.now();
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+
+      /* video: the bar follows the video itself */
+      const video = document.createElement("video");
+      video.className = "storyMedia";
+      video.playsInline = true;
+      video.setAttribute("playsinline", "");
+      video.preload = "auto";
+      video.muted = muted;
+      videoEl = video;
+
+      video.addEventListener("timeupdate", function () {
+        if (token === myToken && video.duration) setProgress(video.currentTime / video.duration);
+      });
+      video.addEventListener("ended", function () {
+        if (token === myToken) nextStory();
+      });
+      video.addEventListener("error", fallback);
+
+      video.src = media.url;
+      contentEl.appendChild(video);
+
+      muteBtn.style.display = "flex";
+      updateMuteButton();
+
+      const started = video.play();
+      if (started && started.catch) {
+        started.catch(function () {
+          /* the phone may refuse sound: play silently instead */
+          if (token !== myToken) return;
+          video.muted = true;
+          muted = true;
+          updateMuteButton();
+          video.play().catch(function () {});
+        });
+      }
+    }
+
+    function nextStory() {
+      showStory(storyIndex + 1);
+    }
+
+    function previousStory() {
+      /* on the first Moment, "back" restarts it */
+      showStory(Math.max(0, storyIndex - 1));
+    }
+
+    function openViewer(index) {
+      if (index < 0 || index >= moments.length) return;
+
+      viewer.classList.add("open");
+      viewer.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+
+      try {
+        window.history.pushState({ momentStory: true }, "");
+        historyPushed = true;
+      } catch (e) {
+        historyPushed = false;
+      }
+
+      showStory(index);
+    }
+
+    function closeViewer() {
+      if (!isViewerOpen()) return;
+
+      token++;
+      stopPlayback();
+
+      viewer.classList.remove("open");
+      viewer.setAttribute("aria-hidden", "true");
+      contentEl.innerHTML = "";
+      document.body.style.overflow = "";
+
+      if (historyPushed) {
+        historyPushed = false;
+        try { window.history.back(); } catch (e) { /* not important */ }
+      }
+    }
+
+    /* ---------- gestures ---------- */
+
+    frame.addEventListener("pointerdown", (event) => {
+      if (event.target.closest("button, a")) return;
+      pointer = { x: event.clientX, y: event.clientY, t: Date.now() };
+      holdPause();
+    });
+
+    frame.addEventListener("pointerup", (event) => {
+      if (!pointer) return;
+
+      const start = pointer;
+      pointer = null;
+
+      const moveX = event.clientX - start.x;
+      const moveY = event.clientY - start.y;
+      const heldFor = Date.now() - start.t;
+
+      /* swipe down closes */
+      if (moveY > 100 && Math.abs(moveY) > Math.abs(moveX)) {
+        closeViewer();
+        return;
+      }
+
+      holdResume();
+
+      /* a quick tap moves between Moments */
+      if (heldFor < 350 && Math.abs(moveX) < 20 && Math.abs(moveY) < 20) {
+        const box = frame.getBoundingClientRect();
+        if (event.clientX - box.left < box.width * 0.33) {
+          previousStory();
+        } else {
+          nextStory();
+        }
+      }
+    });
+
+    frame.addEventListener("pointercancel", () => {
+      pointer = null;
+      holdResume();
+    });
+
+    closeBtn.addEventListener("click", closeViewer);
+
+    muteBtn.addEventListener("click", () => {
+      muted = !muted;
+      updateMuteButton();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (!isViewerOpen()) return;
+      if (event.key === "Escape") closeViewer();
+      else if (event.key === "ArrowRight") nextStory();
+      else if (event.key === "ArrowLeft") previousStory();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!isViewerOpen() || !videoEl) return;
+      if (document.hidden) videoEl.pause();
+      else holdResume();
+    });
+
+    /* the phone's Back button closes the viewer */
+    window.addEventListener("popstate", () => {
+      if (isViewerOpen()) {
+        historyPushed = false;
+        closeViewer();
       }
     });
   </script>
