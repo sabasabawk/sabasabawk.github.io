@@ -422,7 +422,7 @@
       }
     }
 
-    function renderTextStory(m, note, linkUrl, detail) {
+    function renderTextStory(m, note, linkUrl) {
       contentEl.innerHTML = "";
       captionEl.innerHTML = "";
       captionEl.style.display = "none";
@@ -451,13 +451,6 @@
         link.rel = "noopener";
         link.textContent = "Open video directly";
         box.appendChild(link);
-      }
-
-      if (detail) {
-        const info = document.createElement("div");
-        info.style.cssText = "margin-top:18px;max-width:88%;font-size:12px;line-height:1.4;opacity:.85;word-break:break-all;text-align:center;user-select:text;-webkit-user-select:text;white-space:pre-line;";
-        info.textContent = detail;
-        box.appendChild(info);
       }
 
       contentEl.appendChild(box);
@@ -522,21 +515,11 @@
 
       const fallback = function () {
         if (token !== myToken) return;
-
-        /* read the reason BEFORE stopPlayback() clears the video */
-        let detail = "";
-        if (media.type === "video") {
-          const code = videoEl && videoEl.error ? videoEl.error.code : 0;
-          const names = { 1: "aborted", 2: "network problem", 3: "could not decode", 4: "file or format not supported" };
-          detail = "Reason code " + code + (names[code] ? " (" + names[code] + ")" : "") + "\n" + media.url;
-        }
-
         stopPlayback();
         renderTextStory(
           m,
           media.type === "video" ? "This video could not be played." : "This picture could not be loaded.",
-          media.type === "video" ? media.url : "",
-          detail
+          media.type === "video" ? media.url : ""
         );
       };
 
