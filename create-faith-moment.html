@@ -511,7 +511,7 @@
       const timer = setTimeout(() => controller.abort(), AUTH_TIMEOUT_MS);
 
       try {
-        const response = await fetch(imagekitAuthEndpoint, { signal: controller.signal });
+        const response = await fetch(imagekitAuthEndpoint, { signal: controller.signal, headers: { Authorization: "Bearer " + await currentUser.getIdToken() } });
 
         if (!response.ok) {
           throw new Error(`Could not authenticate upload (${response.status}).`);
