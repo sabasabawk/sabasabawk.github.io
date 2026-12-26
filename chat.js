@@ -1,21 +1,22 @@
 /* =====================================================
    CHAT LOADER
-   The chat code is stored in 4 smaller files
-   (chat-part1.js ... chat-part4.js) so that every file is
+   The chat code is stored in 5 smaller files
+   (chat-part1.js ... chat-part5.js) so that every file is
    small enough to upload safely. This loader downloads the
-   four parts, checks that each one is complete, joins them
+   five parts, checks that each one is complete, joins them
    and runs them as ONE module (same behaviour as before).
 ===================================================== */
 
 (async function(){
 
-  window.__chatLoaderRan = "v3";
+  window.__chatLoaderRan = "v4";
 
   const PART_FILES = [
     "chat-part1.js",
     "chat-part2.js",
     "chat-part3.js",
-    "chat-part4.js"
+    "chat-part4.js",
+    "chat-part5.js"
   ];
 
   function showLoaderError(message){
