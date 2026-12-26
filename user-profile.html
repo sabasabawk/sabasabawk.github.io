@@ -1355,7 +1355,26 @@
 
     }
 
-  </style>
+  
+    .communityPostMessage.truncated,
+    .faithMomentMessage.truncated{
+      max-height:125px;
+      overflow:hidden;
+      padding-bottom:0;
+    }
+
+    .readMoreToggle{
+      display:block;
+      border:0;
+      background:none;
+      padding:6px 14px 12px;
+      color:#0b63b6;
+      font-size:13px;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+</style>
 </head>
 
 <body>
@@ -2593,6 +2612,37 @@ onAuthStateChanged(
    LOAD COMMUNITY POSTS
 ===================================================== */
 
+/* =====================================================
+   READ MORE / READ LESS
+===================================================== */
+
+const READ_MORE_LIMIT = 280;
+
+function addReadMore(card, selector){
+
+  const messageElement = card.querySelector(selector);
+
+  if(!messageElement || messageElement.textContent.length <= READ_MORE_LIMIT){
+    return;
+  }
+
+  messageElement.classList.add("truncated");
+
+  const readMore = document.createElement("button");
+  readMore.type = "button";
+  readMore.className = "readMoreToggle";
+  readMore.textContent = "Read more";
+
+  readMore.addEventListener("click", function(){
+    const stillTruncated = messageElement.classList.toggle("truncated");
+    readMore.textContent = stillTruncated ? "Read more" : "Read less";
+  });
+
+  messageElement.after(readMore);
+
+}
+
+
 async function loadCommunityPosts(){
 
   communityPostsList.innerHTML = `
@@ -2815,9 +2865,7 @@ async function loadCommunityPosts(){
           ${
             postMessage
             ? `
-              <div class="communityPostMessage">
-                ${escapeHtml(postMessage)}
-              </div>
+              <div class="communityPostMessage">${escapeHtml(postMessage.toString().trim())}</div>
             `
             : ""
           }
@@ -2844,6 +2892,8 @@ async function loadCommunityPosts(){
         communityPostsList.appendChild(
           card
         );
+
+        addReadMore(card, ".communityPostMessage");
 
       }
     );
@@ -3173,9 +3223,7 @@ async function loadFaithMoments(){
           ${
             message
             ? `
-              <div class="faithMomentMessage">
-                ${escapeHtml(message)}
-              </div>
+              <div class="faithMomentMessage">${escapeHtml(message.toString().trim())}</div>
             `
             : ""
           }
@@ -3204,6 +3252,8 @@ async function loadFaithMoments(){
         faithMomentsList.appendChild(
           card
         );
+
+        addReadMore(card, ".faithMomentMessage");
 
       }
     );
