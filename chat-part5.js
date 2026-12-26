@@ -241,4 +241,21 @@ sendMessage = async function(){
   }
 
 };
+/* Send the login proof when asking for upload permission */
+
+getImagekitAuthParameters = async function(){
+
+  const idToken = await currentUser.getIdToken();
+
+  const response = await fetch(IMAGEKIT_AUTH_ENDPOINT, {
+    headers: { Authorization: "Bearer " + idToken }
+  });
+
+  if(!response.ok){
+    throw new Error("Could not authenticate the media upload. Please try again.");
+  }
+
+  return response.json();
+
+};
 /*END-OF-PART-5*/
