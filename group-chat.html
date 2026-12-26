@@ -3607,7 +3607,8 @@ async function getImagekitAuthParameters(){
 
   const response =
   await fetch(
-    IMAGEKIT_AUTH_ENDPOINT
+    IMAGEKIT_AUTH_ENDPOINT,
+    { headers: { Authorization: "Bearer " + await currentUser.getIdToken() } }
   );
 
 
